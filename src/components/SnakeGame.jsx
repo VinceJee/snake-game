@@ -55,22 +55,38 @@ const SnakeGame = () => {
 
     return (
         <div className={`flex flex-col items-center justify-center min-h-screen bg-gray-900 text-white font-sans ${gameOver ? 'shake' : ''}`}>
-            <div className="mb-4 text-center">
-                <h1 className="text-4xl font-bold mb-2 text-neon-green neon-text">
+            <div className="mb-6 w-full" style={{ width: 'min(90vw, 500px)' }}>
+                <h1 className="text-4xl font-bold text-center mb-4 text-neon-green neon-text tracking-wider">
                     贪吃蛇大作战
                 </h1>
-                <div className="flex items-center justify-center gap-4 text-gray-300 mb-2">
-                    <span>玩家: <span className="text-white font-bold">{currentUser?.username || '游客'}</span></span>
-                    <span>最高分: <span className="text-yellow-400 font-bold">{currentUser?.highScore || 0}</span></span>
-                </div>
-                <div className="flex items-center justify-center gap-4">
-                    <p className="text-xl">得分: {score}</p>
-                    <button
-                        onClick={logout}
-                        className="px-3 py-1 text-xs bg-red-900/50 hover:bg-red-900 text-red-200 rounded border border-red-800 transition-colors"
-                    >
-                        {currentUser?.isGuest ? '结束试玩' : '退出登录'}
-                    </button>
+
+                <div className="flex items-center justify-between bg-gray-800/80 p-4 rounded-xl shadow-lg border border-gray-700 backdrop-blur-sm">
+                    {/* Public Info */}
+                    <div className="flex flex-col gap-1">
+                        <div className="text-sm text-gray-300 flex items-center gap-2 font-medium">
+                            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                            {currentUser?.username || '游客'}
+                        </div>
+                        <div className="text-xs text-gray-500 font-mono">
+                            最高分 <span className="text-yellow-400 font-bold ml-1">{currentUser?.highScore || 0}</span>
+                        </div>
+                    </div>
+
+                    {/* Current Score */}
+                    <div className="flex flex-col items-center absolute left-1/2 -translate-x-1/2">
+                        <span className="text-[10px] text-gray-400 uppercase tracking-widest font-bold mb-[-2px]">当前得分</span>
+                        <span className="text-3xl font-black text-white leading-none">{score}</span>
+                    </div>
+
+                    {/* Actions */}
+                    <div>
+                        <button
+                            onClick={logout}
+                            className="px-4 py-2 text-xs font-bold bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg border border-red-500/20 transition-all hover:scale-105 active:scale-95"
+                        >
+                            {currentUser?.isGuest ? '结束' : '退出'}
+                        </button>
+                    </div>
                 </div>
             </div>
 

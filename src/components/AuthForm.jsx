@@ -5,6 +5,7 @@ const AuthForm = () => {
     const [isLogin, setIsLogin] = useState(true);
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState('');
     const { login, register, loginAsGuest } = useAuth();
 
@@ -15,6 +16,9 @@ const AuthForm = () => {
             if (isLogin) {
                 login(username, password);
             } else {
+                if (password !== confirmPassword) {
+                    throw new Error('两次输入的密码不一致');
+                }
                 register(username, password);
             }
         } catch (err) {
@@ -64,6 +68,22 @@ const AuthForm = () => {
                         />
                     </div>
 
+                    {!isLogin && (
+                        <div>
+                            <label className="block text-sm font-medium text-gray-400 mb-1">
+                                确认密码
+                            </label>
+                            <input
+                                type="password"
+                                required
+                                value={confirmPassword}
+                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                className="w-full px-4 py-3 bg-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 transition-all text-white"
+                                placeholder="请再次输入密码"
+                            />
+                        </div>
+                    )}
+
                     <button
                         type="submit"
                         className="w-full py-3 bg-green-600 hover:bg-green-500 text-white font-bold rounded-lg transition-all transform hover:scale-[1.02] shadow-lg"
@@ -93,7 +113,9 @@ const AuthForm = () => {
                                 setIsLogin(!isLogin);
                                 setError('');
                                 setUsername('');
+                                setUsername('');
                                 setPassword('');
+                                setConfirmPassword('');
                             }}
                             className="text-green-400 hover:text-green-300 font-semibold underline"
                         >
