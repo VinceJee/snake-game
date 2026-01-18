@@ -91,88 +91,133 @@ const SnakeGame = () => {
             </div>
 
             <div
-                className="relative bg-gray-800 border-4 border-gray-700 shadow-2xl rounded-lg overflow-hidden"
+                className="relative bg-gray-800 border-4 border-gray-700 shadow-2xl rounded-xl overflow-hidden"
                 style={{
-                    display: 'grid',
-                    gridTemplateColumns: `repeat(${GRID_SIZE}, 1fr)`,
-                    gridTemplateRows: `repeat(${GRID_SIZE}, 1fr)`,
                     width: 'min(90vw, 500px)',
                     height: 'min(90vw, 500px)',
                 }}
             >
-                {/* Render Snake */}
-                {/* 渲染蛇 */}
-                {snake.map((segment, index) => {
-                    const isHead = index === 0;
-                    let rotation = 0;
-
-                    if (isHead && snake.length > 1) {
-                        const next = snake[1];
-                        if (segment.x > next.x) rotation = 90;      // Right
-                        else if (segment.x < next.x) rotation = -90; // Left
-                        else if (segment.y > next.y) rotation = 180; // Down
-                        else rotation = 0;                           // Up
-                    }
-
-                    // Gradient color: Green (140) to Blue (220)
-                    const hue = 140 + (index / snake.length) * 80;
-
-                    return (
-                        <div
-                            key={`${segment.x}-${segment.y}-${index}`}
-                            style={{
-                                gridColumnStart: segment.x + 1,
-                                gridRowStart: segment.y + 1,
-                                backgroundColor: `hsl(${hue}, 80%, 50%)`,
-                                borderRadius: isHead ? '8px 8px 4px 4px' : '30%',
-                                transform: isHead ? `rotate(${rotation}deg)` : 'scale(0.95)',
-                                zIndex: snake.length - index,
-                            }}
-                            className={`w-full h-full flex items-center justify-center transition-all duration-100 ${isHead ? 'shadow-lg relative' : ''}`}
-                        >
-                            {isHead && (
-                                <>
-                                    <div className="absolute top-[20%] left-[20%] w-[20%] h-[20%] bg-white rounded-full">
-                                        <div className="absolute top-[30%] left-[30%] w-[40%] h-[40%] bg-black rounded-full" />
-                                    </div>
-                                    <div className="absolute top-[20%] right-[20%] w-[20%] h-[20%] bg-white rounded-full">
-                                        <div className="absolute top-[30%] left-[30%] w-[40%] h-[40%] bg-black rounded-full" />
-                                    </div>
-                                </>
-                            )}
-                        </div>
-                    );
-                })}
-
-                {/* 渲染食物 */}
-                <div
-                    style={{
-                        gridColumnStart: food.x + 1,
-                        gridRowStart: food.y + 1,
-                    }}
-                    className="w-full h-full flex items-center justify-center text-xl shadow-lg pulse-animation"
+                <svg
+                    viewBox={`0 0 ${GRID_SIZE} ${GRID_SIZE}`}
+                    className="w-full h-full block"
+                    preserveAspectRatio="xMidYMid meet"
                 >
-                    {food.type || '🍎'}
-                </div>
+                    <defs>
+                        <pattern id="gridPattern" width="1" height="1" patternUnits="userSpaceOnUse">
+                            <rect width="1" height="1" fill="#1f2937" />
+                            <path d="M 1 0 L 0 0 0 1" fill="none" stroke="#374151" strokeWidth="0.05" />
+                        </pattern>
+                        <radialGradient id="foodGlow">
+                            <stop offset="0%" stopColor="#fff" stopOpacity="0.5" />
+                            <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+                        </radialGradient>
+                    </defs>
 
-                {/* 游戏结束遮罩 */}
+                    {/* Background Grid */}
+                    <rect x="0" y="0" width={GRID_SIZE} height={GRID_SIZE} fill="url(#gridPattern)" />
+
+                    {/* Render Food */}
+                    <g transform={`translate(${food.x}, ${food.y})`}>
+                        {/* Glow effect */}
+                        <circle cx="0.5" cy="0.5" r="0.4" fill="url(#foodGlow)" className="animate-pulse" />
+
+                        {/* Food Emoji via SVG Text */}
+                        <text
+                            x="0.5"
+                            y="0.75" // Adjusted for visual centering
+                            fontSize="0.8"
+                            textAnchor="middle"
+                            className="select-none"
+                            style={{ filter: 'drop-shadow(0px 2px 2px rgba(0,0,0,0.3))' }}
+                        >
+                            {food.type || '🍎'}
+                        </text>
+                        {/* SVG Animation for Food */}
+                        <animateTransform
+                            attributeName="transform"
+                            type="scale"
+                            values="1; 1.1; 1"
+                            dur="2s"
+                            repeatCount="indefinite"
+                            additive="sum"
+                            origin={`${food.x + 0.5} ${food.y + 0.5}`}
+                        />
+                    </g>
+
+                    {/* Render Snake */}
+                    {snake.map((segment, index) => {
+                        const isHead = index === 0;
+                        let rotation = 0;
+
+                        if (isHead && snake.length > 1) {
+                            const next = snake[1];
+                            if (segment.x > next.x) rotation = 90;      // Right
+                            else if (segment.x < next.x) rotation = -90; // Left
+                            else if (segment.y > next.y) rotation = 180; // Down
+                            else rotation = 0;                           // Up
+                        }
+
+                        // Gradient color logic
+                        const hue = 140 + (index / snake.length) * 80;
+                        const fillColor = `hsl(${hue}, 80%, 50%)`;
+
+                        return (
+                            <g key={`${segment.x}-${segment.y}-${index}`}>
+                                {isHead ? (
+                                    // Complex SVG Head
+                                    <g transform={`translate(${segment.x + 0.5}, ${segment.y + 0.5}) rotate(${rotation})`}>
+                                        <rect
+                                            x="-0.48"
+                                            y="-0.48"
+                                            width="0.96"
+                                            height="0.96"
+                                            rx="0.3"
+                                            fill={fillColor}
+                                            filter="drop-shadow(0px 4px 4px rgba(0,0,0,0.3))"
+                                        />
+                                        {/* Eyes */}
+                                        <circle cx="-0.2" cy="-0.2" r="0.12" fill="white" />
+                                        <circle cx="-0.2" cy="-0.2" r="0.06" fill="black" />
+
+                                        <circle cx="0.2" cy="-0.2" r="0.12" fill="white" />
+                                        <circle cx="0.2" cy="-0.2" r="0.06" fill="black" />
+                                    </g>
+                                ) : (
+                                    // Body Segment
+                                    <rect
+                                        x={segment.x + 0.05}
+                                        y={segment.y + 0.05}
+                                        width="0.9"
+                                        height="0.9"
+                                        rx="0.25"
+                                        fill={fillColor}
+                                        stroke="rgba(0,0,0,0.1)"
+                                        strokeWidth="0.05"
+                                    />
+                                )}
+                            </g>
+                        );
+                    })}
+                </svg>
+
+                {/* Game Over Overlay */}
                 {gameOver && (
-                    <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center z-50">
-                        <h2 className="text-5xl font-bold text-red-500 mb-4">游戏结束</h2>
-                        <p className="text-2xl mb-6">最终得分: {score}</p>
+                    <div className="absolute inset-0 bg-black/80 flex flex-col items-center justify-center z-50 backdrop-blur-sm">
+                        <h2 className="text-5xl font-bold text-red-500 mb-4 drop-shadow-lg">游戏结束</h2>
+                        <p className="text-2xl mb-6 text-gray-200">最终得分: {score}</p>
                         <button
                             onClick={resetGame}
-                            className="px-6 py-3 bg-white text-black font-bold text-xl rounded-full hover:bg-gray-200 hover:scale-105 transition-transform"
+                            className="px-8 py-3 bg-white text-black font-bold text-xl rounded-full hover:bg-gray-200 hover:scale-105 transition-transform shadow-xl"
                         >
                             再玩一次
                         </button>
                     </div>
                 )}
 
-                {/* 暂停遮罩 */}
+                {/* Pause Overlay */}
                 {isPaused && !gameOver && (
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-40">
-                        <h2 className="text-4xl font-bold text-white">暂停</h2>
+                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center z-40 backdrop-blur-sm">
+                        <h2 className="text-4xl font-bold text-white tracking-widest drop-shadow-md">暂停</h2>
                     </div>
                 )}
             </div>
